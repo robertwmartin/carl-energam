@@ -60,7 +60,7 @@
       <tr data-item-id="{{id}}">
         <td><a data-action="rollAttack" class="rollable">{{name}}</a>{{#if manaCost}} <span class="hint">({{manaCost}} Mana)</span>{{/if}}</td>
         <td>+{{hitBonus}}</td>
-        <td>{{damage}}{{#unless (eq damageStat "none")}} + {{damageStat}}{{/unless}} <span class="hint">{{damageType}}</span></td>
+        <td>{{damage}}{{#unless (eq damageStat "none")}} + {{damageStat}}{{/unless}}{{#if rankDie}} + Rank die{{/if}} <span class="hint">{{damageType}}</span></td>
         <td>{{range}}</td>
         <td class="controls"><a data-action="itemEdit" title="Edit">✎</a> <a data-action="itemDelete" title="Delete">✕</a></td>
       </tr>

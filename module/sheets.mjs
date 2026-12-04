@@ -49,6 +49,36 @@ class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
   }
 
+  /* ---- Drag and drop: Skills and Attacks from the sidebar or a compendium ---- */
+
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    // Foundry may also route drops to _onDrop itself; the handled flag below stops double adds.
+    if (!this._carlDropBound) {
+      this.element.addEventListener("dragover", ev => ev.preventDefault());
+      this.element.addEventListener("drop", ev => this._onDrop(ev));
+      this._carlDropBound = true;
+    }
+  }
+
+  async _onDrop(event) {
+    if (!this.isEditable || event._carlHandled) return;
+    event._carlHandled = true;
+    const TE = foundry.applications.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
+    const data = TE.getDragEventData(event);
+    if (data?.type !== "Item") return super._onDrop?.(event);
+    event.preventDefault();
+    const item = await Item.implementation.fromDropData(data);
+    if (!item || item.parent?.uuid === this.actor.uuid) return;
+    if (!["skill", "attack"].includes(item.type)) return;
+    if (this.actor.items.some(i => i.type === item.type && i.name === item.name)) {
+      return ui.notifications.info(`${this.actor.name} already has ${item.name}.`);
+    }
+    const src = item.toObject();
+    delete src._id;
+    return this.actor.createEmbeddedDocuments("Item", [src]);
+  }
+
   static #rollStat(event, target) {
     const stat = target.dataset.stat;
     return rollCheck(this.actor, { label: `${STATS[stat]} Check`, stat });
@@ -135,7 +165,7 @@ class CarlItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isMob: this.item.parent?.type === "mob",
       stats: { ...STATS, none: "None" },
       hitStats: { str: "Str", dex: "Dex", int: "Int" },
-      damageStats: { str: "Str", dex: "Dex", int: "Int", none: "None" },
+      damageStats: { str: "Str", dex: "Dex", int: "Int", con: "Con", none: "None" },
       damageTypes: Object.fromEntries(DAMAGE_TYPES.map(t => [t, t]))
     });
   }

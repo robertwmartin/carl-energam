@@ -97,3 +97,15 @@ export function resolveMode(adv, dis) {
 export function doubleDice(formula) {
   return formula.replace(/(\d*)d(\d+)/gi, (m, n, f) => `${(Number(n) || 1) * 2}d${f}`);
 }
+
+/** Rank damage die (Table 14). Not part of base damage, so never doubled on a Critical Hit. */
+export function rankDie(rank) {
+  const r = Number(rank) || 0;
+  if (r <= 0) return null;
+  if (r === 1) return "1";
+  if (r <= 3) return "1d2";
+  if (r <= 5) return "1d4";
+  if (r <= 7) return "1d6";
+  if (r <= 9) return "1d8";
+  return "1d10";
+}

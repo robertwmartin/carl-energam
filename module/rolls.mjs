@@ -1,5 +1,5 @@
 import { SYSTEM_ID, STATS, floorNumber } from "./data.mjs";
-import { difficulty, degree, DEGREES, hbDamage, d20Formula, doubleDice } from "./rules.mjs";
+import { difficulty, degree, DEGREES, hbDamage, d20Formula, doubleDice, rankDie } from "./rules.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const esc = s => foundry.utils.escapeHTML?.(String(s ?? "")) ?? String(s ?? "");
@@ -190,6 +190,8 @@ async function rollCrawlerDamage(actor, item, key) {
   const dMod = a.damageStat === "none" ? 0 : (actor.system.stats[a.damageStat]?.mod ?? 0);
   let formula = key === "crit" ? doubleDice(a.damage) : a.damage;
   if (dMod) formula += ` ${fmt(dMod)}`;
+  const rd = a.rankDie ? rankDie(a.rank) : null;
+  if (rd) formula += ` + ${rd}`;
   if (key === "amazing") formula += ` + ${F}`;
   return new Roll(formula).evaluate();
 }

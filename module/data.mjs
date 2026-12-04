@@ -110,7 +110,8 @@ export class AttackData extends foundry.abstract.TypeDataModel {
     return {
       // Crawler side
       hitStat: new StringField({ initial: "str", choices: { str: "Str", dex: "Dex", int: "Int" } }),
-      damageStat: new StringField({ initial: "str", choices: { str: "Str", dex: "Dex", int: "Int", none: "None" } }),
+      damageStat: new StringField({ initial: "str", choices: { str: "Str", dex: "Dex", int: "Int", con: "Con", none: "None" } }),
+      rankDie: new BooleanField({ initial: false }), // add the Rank damage die (from upgrades)
       rank: int(1, { min: 0, max: 20 }),
       manaCost: int(0, { min: 0 }),
       // Mob side: the stat block's "to hit" before +F

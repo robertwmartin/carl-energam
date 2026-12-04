@@ -2,14 +2,22 @@
   "id": "carl-energam",
   "title": "Carl (Energam)",
   "description": "A minimal, unofficial table aid for the Dungeon Crawler Carl Roleplaying Game: crawler and Mob sheets, Checks, attacks, Evade and Health Bar damage. Contains no rules text or game content.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
   },
-  "authors": [{ "name": "Robert Martin" }],
-  "esmodules": ["carl.mjs"],
-  "styles": ["styles/carl.css"],
+  "authors": [
+    {
+      "name": "Robert Martin"
+    }
+  ],
+  "esmodules": [
+    "carl.mjs"
+  ],
+  "styles": [
+    "styles/carl.css"
+  ],
   "socket": true,
   "documentTypes": {
     "Actor": {
@@ -21,10 +29,20 @@
       "attack": {}
     }
   },
-  "grid": { "distance": 5, "units": "ft" },
+  "grid": {
+    "distance": 5,
+    "units": "ft"
+  },
   "primaryTokenAttribute": "hb",
   "secondaryTokenAttribute": "mana",
   "url": "https://github.com/robertwmartin/carl-energam",
   "manifest": "https://github.com/robertwmartin/carl-energam/releases/latest/download/system.json",
-  "download": "https://github.com/robertwmartin/carl-energam/releases/download/v0.1.0/carl-energam.zip"
+  "download": "https://github.com/robertwmartin/carl-energam/releases/download/v0.1.1/carl-energam.zip",
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ]
 }

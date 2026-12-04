@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { statMod, difficulty, degree, hbDamage, d20Formula, resolveMode, doubleDice } from "../module/rules.mjs";
+import { statMod, difficulty, degree, hbDamage, d20Formula, resolveMode, doubleDice, rankDie } from "../module/rules.mjs";
 
 test("stat mods follow the table", () => {
   const cases = [[1, 1], [2, 1], [3, 2], [5, 2], [6, 3], [9, 3], [10, 4], [19, 4], [20, 5], [49, 5], [50, 6], [100, 7], [150, 8], [200, 9], [300, 10], [0, 0]];
@@ -54,4 +54,14 @@ test("critical hits double the dice, not the bonus", () => {
   assert.equal(doubleDice("1d4"), "2d4");
   assert.equal(doubleDice("2d12+3"), "4d12+3");
   assert.equal(doubleDice("d6 + 1d4"), "2d6 + 2d4");
+});
+
+test("rank damage die follows Table 14", () => {
+  assert.equal(rankDie(0), null);
+  assert.equal(rankDie(1), "1");
+  assert.equal(rankDie(3), "1d2");
+  assert.equal(rankDie(5), "1d4");
+  assert.equal(rankDie(7), "1d6");
+  assert.equal(rankDie(9), "1d8");
+  assert.equal(rankDie(11), "1d10");
 });
