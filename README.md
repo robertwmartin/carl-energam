@@ -34,4 +34,4 @@ No build step: the files in this repo are exactly what Foundry runs. To test loc
 node --test tests/rules.test.mjs
 ```
 
-Release: bump nothing by hand. Publish a GitHub release tagged like `v0.1.1` and the workflow stamps the version, zips the system and attaches `system.json` and `carl-energam.zip`.
+Release: bump nothing by hand. Push a tag like `v0.1.1` (`git tag v0.1.1 && git push origin v0.1.1`), or create a release with a new tag on GitHub. The workflow stamps the version, zips the system and publishes a release with `system.json` and `carl-energam.zip` attached.

@@ -1,11 +1,11 @@
-# Publish a GitHub release named like v0.1.0 and this builds the files Foundry installs from.
+# Push a tag like v0.1.0 (or publish a release with a new tag) and this builds the files Foundry installs from.
 # Sqyre (or any Foundry) installs with:
 #   https://github.com/robertwmartin/carl-energam/releases/latest/download/system.json
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
 
 permissions:
   contents: write
@@ -31,6 +31,7 @@ jobs:
       - name: Attach files to the release
         uses: softprops/action-gh-release@v2
         with:
+          name: ${{ github.ref_name }}
           files: |
             system.json
             carl-energam.zip
