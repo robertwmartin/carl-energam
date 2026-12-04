@@ -1,0 +1,89 @@
+<section class="carl-body">
+  <header class="carl-header">
+    <img class="portrait" src="{{actor.img}}" data-action="editImage" data-edit="img" alt="{{actor.name}}">
+    <div class="ident">
+      <input class="name" type="text" name="name" value="{{actor.name}}" placeholder="Crawler name">
+      <div class="row small">
+        <label>Level <input type="number" name="system.level" value="{{system.level}}"></label>
+        <label>Size <select name="system.size">{{selectOptions sizes selected=sizeSelected}}</select></label>
+        <span class="floor">Floor {{F}}</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="carl-hb {{#if system.dying}}dying{{/if}}">
+    <div class="hb-label">
+      Health Bar <b>{{system.hb.pct}}%</b>
+      <span class="hint">({{system.hb.value}}/{{system.hb.max}} slots of {{system.hb.slot}})</span>
+      {{#if system.dying}}<span class="dying-tag">DYING</span>{{/if}}
+    </div>
+    <div class="hb-slots">
+      {{#each hbSlots}}<span class="slot {{#if filled}}on{{/if}}">{{value}}</span>{{/each}}
+    </div>
+    <div class="hb-buttons">
+      <button type="button" data-action="hbAdjust" data-delta="-1" title="Lose a slot">−</button>
+      <button type="button" data-action="hbAdjust" data-delta="1" title="Heal a slot">+</button>
+      <button type="button" data-action="castHeal" title="2 Mana, heals 2 slots">Cast Heal</button>
+    </div>
+  </div>
+
+  <div class="carl-grid">
+    <label>Mana <span class="pair"><input type="number" name="system.mana.value" value="{{system.mana.value}}"> / {{system.mana.max}}</span></label>
+    <label>Evade <span class="derived">+{{system.evade}}</span></label>
+    <label>DR <input type="number" name="system.dr" value="{{system.dr}}"></label>
+    <label>AI Favor <input type="number" name="system.aiFavor" value="{{system.aiFavor}}"></label>
+    <label>Move / Step <span class="pair"><input type="number" name="system.move" value="{{system.move}}"> / <input type="number" name="system.step" value="{{system.step}}"></span></label>
+    <label title="Minor Injury −2, Major Injury −5, Fatigued −1 each">Check penalty <input type="number" name="system.checkPenalty" value="{{system.checkPenalty}}"></label>
+  </div>
+
+  <h2>Stats</h2>
+  <table class="carl-stats">
+    <thead><tr><th></th><th>Enhanced</th><th>Unenhanced</th><th>Mod</th><th></th></tr></thead>
+    <tbody>
+      {{#each stats}}
+      <tr>
+        <td><a data-action="rollStat" data-stat="{{key}}" class="rollable">{{label}}</a></td>
+        <td><input type="number" name="system.stats.{{key}}.value" value="{{value}}"></td>
+        <td><input type="number" name="system.stats.{{key}}.base" value="{{base}}"></td>
+        <td class="mod">+{{mod}}</td>
+        <td><a data-action="untrained" data-stat="{{key}}" class="hint" title="Use a Skill you don't have: Disadvantage, no Rank">untrained</a></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <h2>Attacks <a data-action="itemCreate" data-type="attack" class="add" title="Add attack">+</a></h2>
+  <table class="carl-list">
+    <thead><tr><th>Name</th><th>To hit</th><th>Damage</th><th>Range</th><th></th></tr></thead>
+    <tbody>
+      {{#each attacks}}
+      <tr data-item-id="{{id}}">
+        <td><a data-action="rollAttack" class="rollable">{{name}}</a>{{#if manaCost}} <span class="hint">({{manaCost}} Mana)</span>{{/if}}</td>
+        <td>+{{hitBonus}}</td>
+        <td>{{damage}}{{#unless (eq damageStat "none")}} + {{damageStat}}{{/unless}} <span class="hint">{{damageType}}</span></td>
+        <td>{{range}}</td>
+        <td class="controls"><a data-action="itemEdit" title="Edit">✎</a> <a data-action="itemDelete" title="Delete">✕</a></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <h2>Skills <a data-action="itemCreate" data-type="skill" class="add" title="Add skill">+</a></h2>
+  <table class="carl-list">
+    <thead><tr><th>Skill</th><th>Stat</th><th>Rank</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+      {{#each skills}}
+      <tr data-item-id="{{id}}">
+        <td>{{#if passive}}{{name}} <span class="hint">(Passive)</span>{{else}}<a data-action="rollSkill" class="rollable">{{name}}</a>{{/if}}</td>
+        <td>{{abbr}}</td>
+        <td>{{rank}}</td>
+        <td>{{#unless passive}}+{{total}}{{/unless}}</td>
+        <td class="controls"><a data-action="itemEdit" title="Edit">✎</a> <a data-action="itemDelete" title="Delete">✕</a></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <h2>Notes</h2>
+  <textarea name="system.notes" rows="5" placeholder="Buffs, Debuffs, Hotlist, gear, Past Traumas...">{{system.notes}}</textarea>
+</section>

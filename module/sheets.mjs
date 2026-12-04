@@ -1,0 +1,150 @@
+import { SYSTEM_ID, STATS, SIZES, DAMAGE_TYPES, floorNumber } from "./data.mjs";
+import { rollCheck, rollCrawlerAttack, rollMobAttack } from "./rolls.mjs";
+
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
+const T = `systems/${SYSTEM_ID}/templates`;
+
+/* ---------------- Shared actor sheet ---------------- */
+
+class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["carl", "sheet", "actor"],
+    position: { width: 640, height: "auto" },
+    window: { resizable: true },
+    form: { submitOnChange: true, closeOnSubmit: false },
+    actions: {
+      rollStat: CarlActorSheet.#rollStat,
+      rollSkill: CarlActorSheet.#rollSkill,
+      rollAttack: CarlActorSheet.#rollAttack,
+      itemCreate: CarlActorSheet.#itemCreate,
+      itemEdit: CarlActorSheet.#itemEdit,
+      itemDelete: CarlActorSheet.#itemDelete,
+      hbAdjust: CarlActorSheet.#hbAdjust,
+      castHeal: CarlActorSheet.#castHeal,
+      untrained: CarlActorSheet.#untrained
+    }
+  };
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const actor = this.actor;
+    const sys = actor.system;
+    const sorted = type => actor.items.filter(i => i.type === type).sort((a, b) => a.name.localeCompare(b.name));
+    return Object.assign(context, {
+      actor,
+      system: sys,
+      editable: this.isEditable,
+      F: floorNumber(),
+      stats: Object.entries(STATS).map(([key, label]) => ({ key, label, abbr: label.slice(0, 3), ...sys.stats[key] })),
+      sizes: SIZES,
+      sizeSelected: String(sys.size),
+      skills: sorted("skill").map(i => ({ id: i.id, name: i.name, rank: i.system.rank, passive: i.system.passive,
+        stat: i.system.stat, abbr: i.system.stat === "none" ? "—" : STATS[i.system.stat].slice(0, 3),
+        total: (i.system.stat === "none" ? 0 : sys.stats[i.system.stat].mod) + i.system.rank })),
+      attacks: sorted("attack").map(i => ({ id: i.id, name: i.name, ...i.system,
+        toHitTotal: i.system.toHit + floorNumber(),
+        hitBonus: (sys.stats[i.system.hitStat]?.mod ?? 0) + i.system.rank })),
+      hbSlots: Array.from({ length: sys.hb.max }, (_, n) => ({ filled: n < sys.hb.value, value: sys.hb.slot }))
+    });
+  }
+
+  static #rollStat(event, target) {
+    const stat = target.dataset.stat;
+    return rollCheck(this.actor, { label: `${STATS[stat]} Check`, stat });
+  }
+
+  static #untrained(event, target) {
+    const stat = target.dataset.stat ?? "str";
+    return rollCheck(this.actor, { label: `Untrained ${STATS[stat]} Skill`, stat, untrained: true });
+  }
+
+  static #rollSkill(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    if (item.system.passive) return ui.notifications.info(`${item.name} is Passive: it doesn't need a roll.`);
+    return rollCheck(this.actor, { label: item.name, stat: item.system.stat, rank: item.system.rank });
+  }
+
+  static #rollAttack(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    return this.actor.type === "mob" ? rollMobAttack(this.actor, item) : rollCrawlerAttack(this.actor, item);
+  }
+
+  static async #itemCreate(event, target) {
+    const type = target.dataset.type;
+    const data = { name: type === "skill" ? "New Skill" : "New Attack", type };
+    if (type === "attack" && this.actor.type === "mob") Object.assign(data, { system: { damage: "1d4+1", toHit: 12, damageType: "Piercing" } });
+    const [item] = await this.actor.createEmbeddedDocuments("Item", [data]);
+    item?.sheet.render(true);
+  }
+
+  static #itemEdit(event, target) {
+    this.actor.items.get(target.closest("[data-item-id]").dataset.itemId)?.sheet.render(true);
+  }
+
+  static async #itemDelete(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    if (!item) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: `Delete ${item.name}?` }, content: `<p>Delete <b>${item.name}</b>?</p>` });
+    if (ok) item.delete();
+  }
+
+  static #hbAdjust(event, target) {
+    const hb = this.actor.system.hb;
+    const value = Math.clamp(hb.value + Number(target.dataset.delta), 0, hb.max);
+    return this.actor.update({ "system.hb.value": value });
+  }
+
+  /** Every crawler's Heal Spell: 2 Mana, heals 2 Health Bar slots, self only. */
+  static async #castHeal() {
+    const sys = this.actor.system;
+    if (sys.mana.value < 2) return ui.notifications.warn("Heal needs 2 Mana.");
+    const value = Math.min(sys.hb.max, sys.hb.value + 2);
+    await this.actor.update({ "system.mana.value": sys.mana.value - 2, "system.hb.value": value });
+    if (value > 0) await this.actor.toggleStatusEffect("unconscious", { active: false });
+    ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      content: `<div class="carl-card"><b>${this.actor.name}</b> casts Heal: +2 Health Bar slots (now ${Math.round(value / sys.hb.max * 100)}%).</div>` });
+  }
+}
+
+export class CrawlerSheet extends CarlActorSheet {
+  static DEFAULT_OPTIONS = { classes: ["crawler"] };
+  static PARTS = { body: { template: `${T}/crawler.hbs` } };
+}
+
+export class MobSheet extends CarlActorSheet {
+  static DEFAULT_OPTIONS = { classes: ["mob"], position: { width: 560 } };
+  static PARTS = { body: { template: `${T}/mob.hbs` } };
+}
+
+/* ---------------- Items ---------------- */
+
+class CarlItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["carl", "sheet", "item"],
+    position: { width: 420, height: "auto" },
+    form: { submitOnChange: true, closeOnSubmit: false }
+  };
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    return Object.assign(context, {
+      item: this.item,
+      system: this.item.system,
+      editable: this.isEditable,
+      isMob: this.item.parent?.type === "mob",
+      stats: { ...STATS, none: "None" },
+      hitStats: { str: "Str", dex: "Dex", int: "Int" },
+      damageStats: { str: "Str", dex: "Dex", int: "Int", none: "None" },
+      damageTypes: Object.fromEntries(DAMAGE_TYPES.map(t => [t, t]))
+    });
+  }
+}
+
+export class SkillSheet extends CarlItemSheet {
+  static PARTS = { body: { template: `${T}/skill.hbs` } };
+}
+
+export class AttackSheet extends CarlItemSheet {
+  static PARTS = { body: { template: `${T}/attack.hbs` } };
+}

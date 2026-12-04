@@ -1,0 +1,36 @@
+# Publish a GitHub release named like v0.1.0 and this builds the files Foundry installs from.
+# Sqyre (or any Foundry) installs with:
+#   https://github.com/robertwmartin/carl-energam/releases/latest/download/system.json
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run rules tests
+        run: node --test tests/rules.test.mjs
+
+      - name: Stamp version and download URL into system.json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/carl-energam.zip"
+          jq --arg v "$VERSION" --arg u "$URL" '.version=$v | .download=$u' system.json > system.tmp && mv system.tmp system.json
+
+      - name: Zip the system
+        run: zip -r carl-energam.zip system.json carl.mjs module templates styles README.md
+
+      - name: Attach files to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            system.json
+            carl-energam.zip

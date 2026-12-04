@@ -1,0 +1,13 @@
+# Never commit rulebooks or game content: this repo is public.
+*.pdf
+private/
+local/
+*-mobs.js
+*-mobs.json
+
+# Build output and tooling
+*.zip
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,61 @@
+<section class="carl-body">
+  <header class="carl-header">
+    <img class="portrait" src="{{actor.img}}" data-action="editImage" data-edit="img" alt="{{actor.name}}">
+    <div class="ident">
+      <input class="name" type="text" name="name" value="{{actor.name}}" placeholder="Mob name">
+      <div class="row small">
+        <label>Level <input type="number" name="system.level" value="{{system.level}}"></label>
+        <label>Size <select name="system.size">{{selectOptions sizes selected=sizeSelected}}</select></label>
+        <input type="text" name="system.creatureType" value="{{system.creatureType}}" placeholder="Mob, Beastly">
+      </div>
+    </div>
+  </header>
+
+  <div class="carl-hb">
+    <div class="hb-label">
+      Health Bar <b>{{system.hb.pct}}%</b>
+      <span class="hint">slots of {{system.hb.slot}} (Con mod)</span>
+      <label class="inline">Slots <input type="number" name="system.hb.value" value="{{system.hb.value}}"> / <input type="number" name="system.hb.max" value="{{system.hb.max}}"></label>
+    </div>
+    <div class="hb-slots">{{#each hbSlots}}<span class="slot {{#if filled}}on{{/if}}">{{value}}</span>{{/each}}</div>
+    <div class="hb-buttons">
+      <button type="button" data-action="hbAdjust" data-delta="-1">−</button>
+      <button type="button" data-action="hbAdjust" data-delta="1">+</button>
+    </div>
+  </div>
+
+  <table class="carl-statblock">
+    <thead><tr><th>Surprise</th><th>Evade</th><th>Move</th><th>DR</th></tr></thead>
+    <tbody><tr>
+      <td><input type="number" name="system.surprise" value="{{system.surprise}}">+F <span class="hint">= {{system.surpriseTotal}}</span></td>
+      <td><input type="number" name="system.evadeBase" value="{{system.evadeBase}}">+F <span class="hint">= {{system.evade}}</span></td>
+      <td><input type="number" name="system.move" value="{{system.move}}"></td>
+      <td><input type="number" name="system.dr" value="{{system.dr}}"></td>
+    </tr></tbody>
+  </table>
+
+  <table class="carl-statblock">
+    <thead><tr>{{#each stats}}<th>{{abbr}}</th>{{/each}}</tr></thead>
+    <tbody><tr>{{#each stats}}<td><input type="number" name="system.stats.{{key}}.value" value="{{value}}"> <span class="hint">(+{{mod}})</span></td>{{/each}}</tr></tbody>
+  </table>
+
+  <h2>Attacks <a data-action="itemCreate" data-type="attack" class="add" title="Add attack">+</a></h2>
+  <p class="hint">Target the crawler(s) first, then click the attack. Players roll Evade from the chat card.</p>
+  <table class="carl-list">
+    <tbody>
+      {{#each attacks}}
+      <tr data-item-id="{{id}}">
+        <td><a data-action="rollAttack" class="rollable">{{name}}</a></td>
+        <td>{{toHit}}+F <span class="hint">= {{toHitTotal}}</span></td>
+        <td>{{damage}} <span class="hint">{{damageType}}</span></td>
+        <td>{{range}}</td>
+        <td class="controls"><a data-action="itemEdit" title="Edit">✎</a> <a data-action="itemDelete" title="Delete">✕</a></td>
+      </tr>
+      {{#if effect}}<tr class="effect-row"><td colspan="5"><em>{{effect}}</em></td></tr>{{/if}}
+      {{/each}}
+    </tbody>
+  </table>
+
+  <h2>Notes</h2>
+  <textarea name="system.notes" rows="4">{{system.notes}}</textarea>
+</section>

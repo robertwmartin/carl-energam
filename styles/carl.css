@@ -1,0 +1,64 @@
+/* Carl (Energam): uses Foundry's own theme variables so it works in light and dark mode. */
+
+.carl.sheet .carl-body { padding: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.carl.sheet h2 { font-size: 1.05rem; margin: 0.5rem 0 0.1rem; border-bottom: 1px solid var(--color-border, #888); display: flex; justify-content: space-between; }
+.carl.sheet h2 .add { cursor: pointer; padding: 0 0.4rem; }
+.carl.sheet input[type="number"] { width: 3.5rem; text-align: center; }
+.carl.sheet .hint { opacity: 0.65; font-size: 0.85em; }
+.carl.sheet .rollable { cursor: pointer; font-weight: 600; }
+.carl.sheet .rollable:hover { text-shadow: 0 0 6px var(--color-warm-2, #f0b400); }
+.carl.sheet textarea { width: 100%; resize: vertical; }
+
+.carl-header { display: flex; gap: 0.75rem; align-items: center; }
+.carl-header .portrait { width: 72px; height: 72px; object-fit: cover; border: none; cursor: pointer; }
+.carl-header .ident { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
+.carl-header .name { font-size: 1.5rem; height: auto; }
+.carl-header .row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.carl-header .floor { margin-left: auto; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 4px; background: #e8b000; color: #111; }
+
+/* Health Bar: slots fill green, empty ones go dark red, like a video game HUD. */
+.carl-hb { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.4rem; border-radius: 6px; background: rgba(0, 0, 0, 0.15); }
+.carl-hb .hb-label { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.carl-hb .hb-label .inline { margin-left: auto; }
+.carl-hb .hb-slots { display: flex; gap: 3px; }
+.carl-hb .slot { flex: 1; text-align: center; padding: 0.2rem 0; border-radius: 3px; background: #5a1414; color: #d9a0a0; font-weight: 700; font-size: 0.85em; }
+.carl-hb .slot.on { background: #2f9e44; color: #fff; }
+.carl-hb .hb-buttons { display: flex; gap: 0.3rem; }
+.carl-hb .hb-buttons button { flex: 0 0 auto; width: auto; padding: 0 0.6rem; line-height: 1.6; }
+.carl-hb.dying { outline: 2px solid #c92a2a; }
+.carl-hb .dying-tag { color: #fff; background: #c92a2a; padding: 0 0.4rem; border-radius: 3px; font-weight: 700; }
+
+.carl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem 0.75rem; }
+.carl-grid label { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; }
+.carl-grid .pair { display: flex; align-items: center; gap: 0.2rem; }
+.carl-grid .derived { font-weight: 700; }
+.carl-item .carl-grid { grid-template-columns: 1fr; }
+.carl-item .name { font-size: 1.3rem; height: auto; }
+.carl-item label.block { display: flex; flex-direction: column; gap: 0.2rem; }
+
+.carl.sheet table { width: 100%; border-collapse: collapse; margin: 0; }
+.carl.sheet th { text-align: left; font-size: 0.85em; opacity: 0.75; }
+.carl.sheet td, .carl.sheet th { padding: 0.15rem 0.3rem; }
+.carl-stats .mod { font-weight: 700; }
+.carl-list .controls { text-align: right; white-space: nowrap; }
+.carl-list .controls a { cursor: pointer; padding: 0 0.2rem; }
+.carl-list .effect-row td { font-size: 0.85em; opacity: 0.8; padding-top: 0; }
+.carl-statblock th, .carl-statblock td { text-align: center; }
+
+/* Chat cards */
+.carl-card h3 { margin: 0 0 0.3rem; font-size: 1.05rem; border: none; }
+.carl-card .carl-degree { margin: 0.35rem 0; padding: 0.25rem 0.4rem; border-radius: 4px; font-weight: 700; text-align: center; }
+.carl-card .carl-degree.good { background: rgba(47, 158, 68, 0.25); }
+.carl-card .carl-degree.bad { background: rgba(201, 42, 42, 0.25); }
+.carl-card .carl-degree.crit, .carl-card .carl-degree.critFail { font-size: 1.15em; text-transform: uppercase; }
+.carl-card .carl-degree.nearMiss { background: rgba(232, 176, 0, 0.35); }
+.carl-card .carl-degree.none { opacity: 0.6; font-weight: 400; }
+.carl-card .carl-degree .vs { font-weight: 400; opacity: 0.7; }
+.carl-card .carl-damage-total { font-size: 1.6rem; font-weight: 700; text-align: center; }
+.carl-card .carl-damage-total span { font-size: 0.9rem; font-weight: 400; }
+.carl-card .carl-effect { font-style: italic; margin: 0.3rem 0; }
+.carl-card .carl-btn { margin-top: 0.3rem; width: 100%; }
+.carl-card .carl-btn.subtle { opacity: 0.7; }
+.carl-card .hint { opacity: 0.7; font-size: 0.85em; }
+.carl-card .carl-mob-attack { display: flex; flex-direction: column; gap: 0.2rem; }
+.carl-dialog .hint { opacity: 0.75; }

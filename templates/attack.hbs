@@ -1,0 +1,20 @@
+<section class="carl-body carl-item">
+  <input class="name" type="text" name="name" value="{{item.name}}">
+  <div class="carl-grid">
+    {{#if isMob}}
+      <label>To hit (before +F) <input type="number" name="system.toHit" value="{{system.toHit}}"></label>
+      <label>Damage (full, e.g. 1d4+2) <input type="text" name="system.damage" value="{{system.damage}}"></label>
+    {{else}}
+      <label>Skill Rank <input type="number" name="system.rank" value="{{system.rank}}" min="0" max="20"></label>
+      <label>Hit with <select name="system.hitStat">{{selectOptions hitStats selected=system.hitStat}}</select></label>
+      <label>Base damage dice <input type="text" name="system.damage" value="{{system.damage}}"></label>
+      <label>Add to damage <select name="system.damageStat">{{selectOptions damageStats selected=system.damageStat}}</select></label>
+      <label>Mana cost <input type="number" name="system.manaCost" value="{{system.manaCost}}" min="0"></label>
+    {{/if}}
+    <label>Damage type <select name="system.damageType">{{selectOptions damageTypes selected=system.damageType}}</select></label>
+    <label>Range <input type="text" name="system.range" value="{{system.range}}"></label>
+  </div>
+  <label class="block">{{#if isMob}}Effect (e.g. what happens on an Evade Major Fail){{else}}Effect or notes{{/if}}
+    <textarea name="system.effect" rows="3">{{system.effect}}</textarea>
+  </label>
+</section>

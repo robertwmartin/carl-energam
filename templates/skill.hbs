@@ -1,0 +1,11 @@
+<section class="carl-body carl-item">
+  <input class="name" type="text" name="name" value="{{item.name}}">
+  <div class="carl-grid">
+    <label>Stat <select name="system.stat">{{selectOptions stats selected=system.stat}}</select></label>
+    <label>Rank <input type="number" name="system.rank" value="{{system.rank}}" min="0" max="20"></label>
+    <label>Passive <input type="checkbox" name="system.passive" {{checked system.passive}}></label>
+  </div>
+  <label class="block">Notes and upgrades
+    <textarea name="system.notes" rows="5">{{system.notes}}</textarea>
+  </label>
+</section>
