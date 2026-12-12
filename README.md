@@ -31,6 +31,12 @@ https://github.com/robertwmartin/carl-energam/releases/latest/download/system.js
   - `game.carl.endOfFloor()`: a d20 roll for every marked Skill, whatever its Rank.
 - **Inventory:** Gear items with quantity, gear slot, DR while equipped, and a Use button that applies healing and Mana. Loot boxes have an Open button that draws from your world's Roll Table for that tier (tables you make yourself; none ship with the system) and adds Gold.
 
+- **Announcements** on every player's screen, with sound:
+  - `game.carl.achievementDialog()`: **New Achievement!** banner, a chat card, and optional loot boxes added to the crawlers who earned it.
+  - `game.carl.bossBattle()`: **Boss Battle!** banner for the selected token (or `game.carl.bossBattle("Name")`); pauses the game so tokens can't move.
+  - **Highlight Reel!** fires automatically when a crawler rolls a natural 1 (after the 3D dice land, if Dice So Nice is on).
+  - Sounds, volume, auto Highlight Reel and the boss pause are in **Configure Settings › System**.
+
 Not included (track by hand): Buffs/Debuffs, injuries, area attacks, Hotlist, Popularity.
 
 ## Development
@@ -42,3 +48,8 @@ node --test tests/rules.test.mjs
 ```
 
 Release: bump nothing by hand. Push a tag like `v0.1.1` (`git tag v0.1.1 && git push origin v0.1.1`), or create a release with a new tag on GitHub. The workflow stamps the version, zips the system and publishes a release with `system.json` and `carl-energam.zip` attached.
+
+## Credits
+
+- Banner lettering: [Bangers](https://github.com/googlefonts/bangers), SIL Open Font License 1.1 (`fonts/OFL-Bangers.txt`).
+- Announcement sounds: synthesised music and [Piper](https://github.com/rhasspy/piper) speech with the Ryan voice, CC BY-NC-SA 4.0 (`sounds/CREDITS.md`).

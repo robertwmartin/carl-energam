@@ -4,6 +4,7 @@ import { onRenderChatMessage, onSocket, rollCheck, applyDamage, tickDying } from
 import { advanceSkills } from "./module/advancement.mjs";
 import { useGear } from "./module/gear.mjs";
 import { CarlToken } from "./module/token.mjs";
+import { registerAnnounceSettings, achievement, achievementDialog, bossBattle, highlightReel } from "./module/announce.mjs";
 
 /** Token defaults so new actors show their Health Bar straight away. */
 class CarlActor extends Actor {
@@ -75,6 +76,8 @@ Hooks.once("init", () => {
     })
   });
 
+  registerAnnounceSettings();
+
   const DSC = foundry.applications.apps.DocumentSheetConfig;
   DSC.registerSheet(Actor, SYSTEM_ID, CrawlerSheet, { types: ["crawler"], makeDefault: true, label: "Crawler" });
   DSC.registerSheet(Actor, SYSTEM_ID, MobSheet, { types: ["mob"], makeDefault: true, label: "Mob" });
@@ -85,9 +88,12 @@ Hooks.once("init", () => {
   // For macros:
   //   game.carl.endOfSession()  +1 level to every crawler and Skill Advancement for marked Rank 1–4 Skills
   //   game.carl.endOfFloor()    Skill Advancement for every marked Skill
+  //   game.carl.achievementDialog()  New Achievement! banner, chat card and optional loot boxes
+  //   game.carl.bossBattle()         Boss Battle! banner for the selected token (or game.carl.bossBattle("Name")), pauses the game
   //   game.carl.rollCheck(actor, {label, stat, rank}), game.carl.applyDamage(uuid, amount), game.carl.useGear(actor, item)
   game.carl = {
     rollCheck, applyDamage, useGear, tickDying,
+    achievement, achievementDialog, bossBattle, highlightReel,
     endOfSession: () => advanceSkills({ floorEnd: false }),
     endOfFloor: () => advanceSkills({ floorEnd: true })
   };

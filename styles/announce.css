@@ -1,0 +1,99 @@
+/* Announcement banners: New Achievement!, Boss Battle!, Highlight Reel! */
+
+@font-face {
+  font-family: "Bangers";
+  src: url("../fonts/bangers-latin-400-normal.woff2") format("woff2");
+  font-display: block;
+}
+
+.carl-announce {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 12vh;
+  font-family: "Bangers", "Impact", sans-serif;
+  animation: carl-announce-shake 0.45s 0.32s ease-out;
+}
+
+.carl-announce-stage {
+  position: relative;
+  width: min(92vw, calc(980px * var(--carl-scale)));
+  aspect-ratio: 1000 / 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-6deg);
+  animation: carl-announce-slam 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.carl-announce-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(10px 12px 0 rgba(0, 0, 0, 0.55));
+}
+
+.carl-announce-word {
+  position: relative;
+  font-size: calc(min(11vw, 118px) * var(--carl-scale));
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  transform: skewX(-8deg);
+  -webkit-text-stroke: calc(7px * var(--carl-scale)) #111;
+  paint-order: stroke fill;
+  text-shadow: calc(6px * var(--carl-scale)) calc(7px * var(--carl-scale)) 0 #111;
+}
+
+.carl-announce-title,
+.carl-announce-sub {
+  margin-top: 0.6rem;
+  max-width: min(80vw, 820px);
+  padding: 0.35rem 1.2rem;
+  background: rgba(8, 10, 14, 0.86);
+  border: 2px solid #ffd400;
+  border-radius: 6px;
+  color: #fff;
+  text-align: center;
+  letter-spacing: 0.04em;
+  animation: carl-announce-rise 0.4s 0.35s ease-out both;
+}
+.carl-announce-title { font-size: 2.4rem; }
+.carl-announce-sub { font-family: var(--font-primary, sans-serif); font-size: 1.15rem; letter-spacing: 0; border-color: #555; }
+.carl-announce-boss .carl-announce-title { font-size: 3rem; border-color: #e3170a; }
+.carl-announce-reel .carl-announce-title { border-color: #c026d3; }
+
+.carl-announce-out { animation: carl-announce-fade 0.7s ease-in forwards; }
+
+@keyframes carl-announce-slam {
+  0% { transform: rotate(-6deg) scale(3.2); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: rotate(-6deg) scale(1); opacity: 1; }
+}
+@keyframes carl-announce-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-10px, 6px); }
+  40% { transform: translate(9px, -5px); }
+  60% { transform: translate(-6px, -4px); }
+  80% { transform: translate(4px, 3px); }
+}
+@keyframes carl-announce-rise {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes carl-announce-fade {
+  to { opacity: 0; transform: scale(0.92); }
+}
+
+/* Chat cards for announcements */
+.carl-card.carl-announce-card { border: 2px solid #ffd400; border-radius: 6px; padding: 0.4rem 0.5rem; background: rgba(255, 212, 0, 0.08); }
+.carl-card.carl-announce-card.boss { border-color: #e3170a; background: rgba(227, 23, 10, 0.08); }
+.carl-card.carl-announce-card.reel { border-color: #c026d3; background: rgba(192, 38, 211, 0.08); }
+.carl-card.carl-announce-card .carl-announce-kicker { font-family: "Bangers", "Impact", sans-serif; font-size: 1.5rem; letter-spacing: 0.04em; line-height: 1.1; }
+.carl-card.carl-announce-card .carl-reward { margin-top: 0.3rem; }

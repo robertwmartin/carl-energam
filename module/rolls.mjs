@@ -1,4 +1,5 @@
 import { SYSTEM_ID, STATS, floorNumber } from "./data.mjs";
+import { highlightReel, showLocal } from "./announce.mjs";
 import { difficulty, degree, DEGREES, hbDamage, d20Formula, doubleDice, rankDie } from "./rules.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -102,6 +103,18 @@ async function markUsed(item) {
   await item.update({ "system.used": true });
 }
 
+/**
+ * A natural 1 earns the Highlight Reel banner, shown once the 3D dice (if any) have landed.
+ * Returns the message so callers can keep returning it.
+ */
+async function fumbleCheck(key, actor, label, message) {
+  if (key !== "critFail") return message;
+  const wait = game.dice3d?.waitFor3DAnimationByMessageID;
+  if (wait && message) await game.dice3d.waitFor3DAnimationByMessageID(message.id).catch(() => null);
+  highlightReel(actor, label);
+  return message;
+}
+
 /* ---------------- Checks ---------------- */
 
 /**
@@ -137,7 +150,7 @@ export async function rollCheck(actor, { label, stat, rank = 0, untrained = fals
     ${await roll.render()}
     ${degreeHTML(key, target)}`;
   await markUsed(item);
-  return postMessage(actor, html, [roll], { type: "check" });
+  return fumbleCheck(key, actor, label, await postMessage(actor, html, [roll], { type: "check" }));
 }
 
 /* ---------------- Crawler attacks ---------------- */
@@ -189,7 +202,7 @@ export async function rollCrawlerAttack(actor, item) {
     ${degreeHTML(key, target)}
     ${a.effect ? `<p class="carl-effect">${esc(a.effect)}</p>` : ""}
     ${dmgHTML}`;
-  return postMessage(actor, html, rolls, flags);
+  return fumbleCheck(key, actor, `${item.name}${targetName ? ` vs. ${targetName}` : ""}`, await postMessage(actor, html, rolls, flags));
 }
 
 async function rollCrawlerDamage(actor, item, key) {
@@ -286,7 +299,7 @@ async function evadeFromButton(message, targetUuid) {
     ${degreeHTML(key, f.toHit)}
     ${note ? `<p class="hint">${note}</p>` : ""}
     ${apply}`;
-  return postMessage(actor, html, [roll], { type: "evade" });
+  return fumbleCheck(key, actor, "Evade", await postMessage(actor, html, [roll], { type: "evade" }));
 }
 
 /* ---------------- Damage to the Health Bar ---------------- */
@@ -343,6 +356,9 @@ export async function tickDying(actor, why) {
 
 /** Socket handler: only the active GM acts. */
 export function onSocket(data) {
+  // Banners show on every client that receives them.
+  if (data?.action === "announce") return showLocal(data.data);
+  // Everything else is done once, by the active GM.
   if (game.user !== game.users.activeGM) return;
   if (data?.action === "applyDamage") applyDamage(data.uuid, data.amount);
 }

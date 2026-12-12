@@ -83,3 +83,8 @@
 .carl-card.carl-advance h4 { margin: 0.4rem 0 0.1rem; border: none; }
 .carl-card.carl-advance ul { margin: 0; padding-left: 1.1rem; }
 .carl-card .carl-level { font-size: 0.85em; font-weight: 400; opacity: 0.8; }
+
+/* Achievement dialog */
+.carl-achievement-form .form-group.stacked { flex-direction: column; align-items: stretch; }
+.carl-achievement-form fieldset { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+.carl-achievement-form .carl-pick { display: flex; align-items: center; gap: 0.3rem; }
