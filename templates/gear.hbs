@@ -1,0 +1,25 @@
+<section class="carl-body carl-item">
+  <div class="carl-item-head">
+    <img class="item-img" src="{{item.img}}" data-action="editImage" data-edit="img" alt="{{item.name}}">
+    <input class="name" type="text" name="name" value="{{item.name}}">
+  </div>
+  <div class="carl-grid">
+    <label>Type <select name="system.kind">{{selectOptions gearKinds selected=system.kind}}</select></label>
+    <label>Quantity <input type="number" name="system.quantity" value="{{system.quantity}}" min="0"></label>
+    {{#if isLootbox}}
+      <label>Tier <select name="system.tier">{{selectOptions lootTiers selected=system.tier}}</select></label>
+      <label>Box type <input type="text" name="system.boxType" value="{{system.boxType}}" placeholder="Adventurer"></label>
+      <label title="How many results to draw from the tier's Roll Table">Draws <input type="number" name="system.draws" value="{{system.draws}}" min="1" max="10"></label>
+    {{else}}
+      <label>Gear slot <input type="text" name="system.slot" value="{{system.slot}}" placeholder="Head, Hands, Accessory"></label>
+      <label>Equipped <input type="checkbox" name="system.equipped" {{checked system.equipped}}></label>
+      <label>DR when equipped <input type="number" name="system.dr" value="{{system.dr}}" min="0"></label>
+      <label>Heals (slots) <input type="number" name="system.heal" value="{{system.heal}}" min="0"></label>
+      <label>Restores Mana <input type="number" name="system.mana" value="{{system.mana}}" min="0"></label>
+      <label>Restores all Mana <input type="checkbox" name="system.manaFull" {{checked system.manaFull}}></label>
+    {{/if}}
+  </div>
+  <label class="block">{{#if isLootbox}}Notes{{else}}Effect (Stat or Skill bonuses: add them to the sheet by hand){{/if}}
+    <textarea name="system.effect" rows="4">{{system.effect}}</textarea>
+  </label>
+</section>

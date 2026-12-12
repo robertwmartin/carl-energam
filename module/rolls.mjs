@@ -96,6 +96,12 @@ function targetUuids() {
   return [...game.user.targets].map(t => t.document.uuid);
 }
 
+/** Tick a Skill's Advancement box the first time it's used (C&C p. 42). Passive Skills don't get marks. */
+async function markUsed(item) {
+  if (!item?.isOwner || item.system.used || item.system.passive) return;
+  await item.update({ "system.used": true });
+}
+
 /* ---------------- Checks ---------------- */
 
 /**
@@ -107,7 +113,7 @@ function targetUuids() {
  * @param {number} [o.rank]
  * @param {boolean} [o.untrained] forces Disadvantage and no Rank
  */
-export async function rollCheck(actor, { label, stat, rank = 0, untrained = false }) {
+export async function rollCheck(actor, { label, stat, rank = 0, untrained = false, item = null }) {
   const opts = await rollDialog({
     title: `${actor.name}: ${label}`,
     withDifficulty: true,
@@ -130,6 +136,7 @@ export async function rollCheck(actor, { label, stat, rank = 0, untrained = fals
   const html = `<h3>${esc(label)}${statLbl}${modeLabel(opts.mode)}</h3>
     ${await roll.render()}
     ${degreeHTML(key, target)}`;
+  await markUsed(item);
   return postMessage(actor, html, [roll], { type: "check" });
 }
 
@@ -163,6 +170,7 @@ export async function rollCrawlerAttack(actor, item) {
   if (opts.bonus) parts.push(fmt(opts.bonus));
   const roll = await new Roll(parts.join(" ")).evaluate();
   const key = degree(roll.total, target, naturalD20(roll));
+  await markUsed(item);
 
   const rolls = [roll];
   let dmgHTML = "";
@@ -293,25 +301,43 @@ export async function applyDamage(uuid, amount) {
     game.socket.emit(`system.${SYSTEM_ID}`, { action: "applyDamage", uuid, amount });
     return;
   }
+  const name = esc(doc.name ?? actor.name);
+  // A Dying crawler doesn't lose slots: each hit takes a round off the countdown instead (RfS p. 43).
+  if (actor.type === "crawler" && actor.system.hb.value <= 0) return tickDying(actor, `${name} is hit while Dying`);
+
   const hb = actor.system.hb;
-  const r = hbDamage(amount, actor.system.dr, hb.slot, hb.value);
+  const dr = actor.system.drTotal ?? actor.system.dr;
+  const r = hbDamage(amount, dr, hb.slot, hb.value);
   await actor.update({ "system.hb.value": r.remaining });
   const pct = Math.round((r.remaining / hb.max) * 100);
   let status = `${r.slotsLost} slot${r.slotsLost === 1 ? "" : "s"} lost, Health Bar ${pct}%`;
   if (r.remaining === 0) {
-    if (actor.type === "mob") {
-      status = "Killed.";
-      await actor.toggleStatusEffect("dead", { active: true, overlay: true });
-    } else {
-      status += `. DYING: ${actor.system.stats.con.mod} rounds left.`;
-      await actor.toggleStatusEffect("unconscious", { active: true });
-    }
+    status = actor.type === "mob" ? "Killed." : `${status}. DYING: ${actor.system.dyingRounds} rounds to heal them.`;
   }
-  const drNote = actor.system.dr ? ` (${amount} − ${actor.system.dr} DR = ${r.afterDR})` : "";
+  const drNote = dr ? ` (${amount} − ${dr} DR = ${r.afterDR})` : "";
   // Players see a Mob's percentage, never its slot numbers.
   ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="carl-card carl-hb-change"><b>${esc(doc.name ?? actor.name)}</b> takes ${r.afterDR} damage${actor.type === "crawler" ? drNote : ""}: ${status}</div>`
+    content: `<div class="carl-card carl-hb-change"><b>${name}</b> takes ${r.afterDR} damage${actor.type === "crawler" ? drNote : ""}: ${status}</div>`
+  });
+}
+
+/**
+ * Take one round off a Dying crawler's countdown: at the end of each combat round, and whenever they're hit.
+ * At zero they die.
+ */
+export async function tickDying(actor, why) {
+  const sys = actor.system;
+  if (actor.type !== "crawler" || sys.hb.value > 0 || sys.dyingRounds <= 0) return;
+  const left = sys.dyingRounds - 1;
+  await actor.update({ "system.dyingRounds": left });
+  const text = left > 0
+    ? `${why}: <b>${left}</b> round${left === 1 ? "" : "s"} left to heal them.`
+    : `${why}. <b>${esc(actor.name)} is dead.</b>`;
+  if (left === 0) await actor.toggleStatusEffect("dead", { active: true, overlay: true });
+  return ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="carl-card carl-dying">${text}</div>`
   });
 }
 

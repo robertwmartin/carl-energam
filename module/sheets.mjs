@@ -1,5 +1,6 @@
-import { SYSTEM_ID, STATS, SIZES, DAMAGE_TYPES, floorNumber } from "./data.mjs";
+import { SYSTEM_ID, STATS, SIZES, DAMAGE_TYPES, GEAR_KINDS, LOOT_TIERS, floorNumber } from "./data.mjs";
 import { rollCheck, rollCrawlerAttack, rollMobAttack } from "./rolls.mjs";
+import { useGear } from "./gear.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -22,7 +23,10 @@ class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       itemDelete: CarlActorSheet.#itemDelete,
       hbAdjust: CarlActorSheet.#hbAdjust,
       castHeal: CarlActorSheet.#castHeal,
-      untrained: CarlActorSheet.#untrained
+      untrained: CarlActorSheet.#untrained,
+      toggleUsed: CarlActorSheet.#toggleUsed,
+      toggleEquip: CarlActorSheet.#toggleEquip,
+      useGear: CarlActorSheet.#useGear
     }
   };
 
@@ -39,13 +43,17 @@ class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       stats: Object.entries(STATS).map(([key, label]) => ({ key, label, abbr: label.slice(0, 3), ...sys.stats[key] })),
       sizes: SIZES,
       sizeSelected: String(sys.size),
-      skills: sorted("skill").map(i => ({ id: i.id, name: i.name, rank: i.system.rank, passive: i.system.passive,
+      skills: sorted("skill").map(i => ({ id: i.id, name: i.name, rank: i.system.rank, passive: i.system.passive, used: i.system.used,
         stat: i.system.stat, abbr: i.system.stat === "none" ? "—" : STATS[i.system.stat].slice(0, 3),
         total: (i.system.stat === "none" ? 0 : sys.stats[i.system.stat].mod) + i.system.rank })),
       attacks: sorted("attack").map(i => ({ id: i.id, name: i.name, ...i.system,
         toHitTotal: i.system.toHit + floorNumber(),
         hitBonus: (sys.stats[i.system.hitStat]?.mod ?? 0) + i.system.rank })),
-      hbSlots: Array.from({ length: sys.hb.max }, (_, n) => ({ filled: n < sys.hb.value, value: sys.hb.slot }))
+      hbSlots: Array.from({ length: sys.hb.max }, (_, n) => ({ filled: n < sys.hb.value, value: sys.hb.slot })),
+      gear: sorted("gear").map(i => ({ id: i.id, name: i.name, img: i.img, ...i.system,
+        kindLabel: i.system.kind === "lootbox" ? `${LOOT_TIERS[i.system.tier]} ${i.system.boxType} Box` : GEAR_KINDS[i.system.kind],
+        usable: i.system.usable, useLabel: i.system.kind === "lootbox" ? "Open" : "Use",
+        wearable: ["weapon", "armor", "clothing", "accessory"].includes(i.system.kind) }))
     });
   }
 
@@ -70,10 +78,12 @@ class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     event.preventDefault();
     const item = await Item.implementation.fromDropData(data);
     if (!item || item.parent?.uuid === this.actor.uuid) return;
-    if (!["skill", "attack"].includes(item.type)) return;
-    if (this.actor.items.some(i => i.type === item.type && i.name === item.name)) {
-      return ui.notifications.info(`${this.actor.name} already has ${item.name}.`);
-    }
+    if (!["skill", "attack", "gear"].includes(item.type)) return;
+    if (item.type === "gear" && this.actor.type === "mob") return;
+    const same = this.actor.items.find(i => i.type === item.type && i.name === item.name);
+    // Gear stacks; a Skill or Attack the crawler already has is left alone.
+    if (same && item.type === "gear") return same.update({ "system.quantity": same.system.quantity + (item.system.quantity || 1) });
+    if (same) return ui.notifications.info(`${this.actor.name} already has ${item.name}.`);
     const src = item.toObject();
     delete src._id;
     return this.actor.createEmbeddedDocuments("Item", [src]);
@@ -92,7 +102,7 @@ class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static #rollSkill(event, target) {
     const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
     if (item.system.passive) return ui.notifications.info(`${item.name} is Passive: it doesn't need a roll.`);
-    return rollCheck(this.actor, { label: item.name, stat: item.system.stat, rank: item.system.rank });
+    return rollCheck(this.actor, { label: item.name, stat: item.system.stat, rank: item.system.rank, item });
   }
 
   static #rollAttack(event, target) {
@@ -102,7 +112,7 @@ class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #itemCreate(event, target) {
     const type = target.dataset.type;
-    const data = { name: type === "skill" ? "New Skill" : "New Attack", type };
+    const data = { name: { skill: "New Skill", attack: "New Attack", gear: "New Item" }[type], type };
     if (type === "attack" && this.actor.type === "mob") Object.assign(data, { system: { damage: "1d4+1", toHit: 12, damageType: "Piercing" } });
     const [item] = await this.actor.createEmbeddedDocuments("Item", [data]);
     item?.sheet.render(true);
@@ -125,13 +135,29 @@ class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.actor.update({ "system.hb.value": value });
   }
 
+  /** Tick or clear a Skill's Advancement mark by hand. */
+  static #toggleUsed(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    return item?.update({ "system.used": !item.system.used });
+  }
+
+  /** Equip or unequip a piece of gear: equipped gear adds its DR. */
+  static #toggleEquip(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    return item?.update({ "system.equipped": !item.system.equipped });
+  }
+
+  static #useGear(event, target) {
+    const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);
+    if (item) return useGear(this.actor, item);
+  }
+
   /** Every crawler's Heal Spell: 2 Mana, heals 2 Health Bar slots, self only. */
   static async #castHeal() {
     const sys = this.actor.system;
     if (sys.mana.value < 2) return ui.notifications.warn("Heal needs 2 Mana.");
     const value = Math.min(sys.hb.max, sys.hb.value + 2);
     await this.actor.update({ "system.mana.value": sys.mana.value - 2, "system.hb.value": value });
-    if (value > 0) await this.actor.toggleStatusEffect("unconscious", { active: false });
     ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }),
       content: `<div class="carl-card"><b>${this.actor.name}</b> casts Heal: +2 Health Bar slots (now ${Math.round(value / sys.hb.max * 100)}%).</div>` });
   }
@@ -166,7 +192,10 @@ class CarlItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       stats: { ...STATS, none: "None" },
       hitStats: { str: "Str", dex: "Dex", int: "Int" },
       damageStats: { str: "Str", dex: "Dex", int: "Int", con: "Con", none: "None" },
-      damageTypes: Object.fromEntries(DAMAGE_TYPES.map(t => [t, t]))
+      damageTypes: Object.fromEntries(DAMAGE_TYPES.map(t => [t, t])),
+      gearKinds: GEAR_KINDS,
+      lootTiers: LOOT_TIERS,
+      isLootbox: this.item.system.kind === "lootbox"
     });
   }
 }
@@ -177,4 +206,8 @@ export class SkillSheet extends CarlItemSheet {
 
 export class AttackSheet extends CarlItemSheet {
   static PARTS = { body: { template: `${T}/attack.hbs` } };
+}
+
+export class GearSheet extends CarlItemSheet {
+  static PARTS = { body: { template: `${T}/gear.hbs` } };
 }

@@ -24,7 +24,14 @@ https://github.com/robertwmartin/carl-energam/releases/latest/download/system.js
 - **Mob attacks**: target crawlers, click the attack. The card shows the Evade number and the damage; each player clicks **Evade** on the card. Failed Evades get an **Apply damage** button (+F on a Major Fail, double on a Critical Fail).
 - **Apply damage** takes off DR, removes one Health Bar slot per full slot's worth of damage, ignores the remainder, marks dead Mobs and Dying crawlers. Players can apply damage to Mobs: the GM's client does the update.
 
-Not included (track by hand): Buffs/Debuffs, injuries, area attacks, Hotlist, Popularity, loot.
+- **Health Bar colours** follow the HUD: green to 66%, yellow to 33%, red below, on the sheet and on tokens (with a notch per slot).
+- **Dying countdown:** at 0% a crawler is Dying for rounds equal to their Con mod. It ticks down at the end of each combat round and whenever they're hit; any healing ends it; at zero they die.
+- **Skill Advancement:** Skills and Attacks are marked as used when rolled (or by hand). Two macros run the advancement rolls:
+  - `game.carl.endOfSession()`: +1 level to every crawler, and a d20 roll against Rank for each marked Skill at Rank 4 or lower.
+  - `game.carl.endOfFloor()`: a d20 roll for every marked Skill, whatever its Rank.
+- **Inventory:** Gear items with quantity, gear slot, DR while equipped, and a Use button that applies healing and Mana. Loot boxes have an Open button that draws from your world's Roll Table for that tier (tables you make yourself; none ship with the system) and adds Gold.
+
+Not included (track by hand): Buffs/Debuffs, injuries, area attacks, Hotlist, Popularity.
 
 ## Development
 

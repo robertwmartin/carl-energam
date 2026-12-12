@@ -11,11 +11,11 @@
     </div>
   </header>
 
-  <div class="carl-hb {{#if system.dying}}dying{{/if}}">
+  <div class="carl-hb band-{{system.hb.band}} {{#if system.dying}}dying{{/if}}">
     <div class="hb-label">
       Health Bar <b>{{system.hb.pct}}%</b>
       <span class="hint">({{system.hb.value}}/{{system.hb.max}} slots of {{system.hb.slot}})</span>
-      {{#if system.dying}}<span class="dying-tag">DYING</span>{{/if}}
+      {{#if system.dying}}<span class="dying-tag">DYING{{#if system.dyingRounds}}: {{system.dyingRounds}} round{{#unless (eq system.dyingRounds 1)}}s{{/unless}} left{{/if}}</span>{{/if}}
     </div>
     <div class="hb-slots">
       {{#each hbSlots}}<span class="slot {{#if filled}}on{{/if}}">{{value}}</span>{{/each}}
@@ -30,7 +30,7 @@
   <div class="carl-grid">
     <label>Mana <span class="pair"><input type="number" name="system.mana.value" value="{{system.mana.value}}"> / {{system.mana.max}}</span></label>
     <label>Evade <span class="derived">+{{system.evade}}</span></label>
-    <label>DR <input type="number" name="system.dr" value="{{system.dr}}"></label>
+    <label title="Base DR, plus DR from equipped gear">DR <span class="pair"><input type="number" name="system.dr" value="{{system.dr}}">{{#if system.gearDR}}<span class="derived">+{{system.gearDR}} = {{system.drTotal}}</span>{{/if}}</span></label>
     <label>AI Favor <input type="number" name="system.aiFavor" value="{{system.aiFavor}}"></label>
     <label>Move / Step <span class="pair"><input type="number" name="system.move" value="{{system.move}}"> / <input type="number" name="system.step" value="{{system.step}}"></span></label>
     <label title="Minor Injury −2, Major Injury −5, Fatigued −1 each">Check penalty <input type="number" name="system.checkPenalty" value="{{system.checkPenalty}}"></label>
@@ -54,7 +54,7 @@
 
   <h2>Attacks <a data-action="itemCreate" data-type="attack" class="add" title="Add attack">+</a></h2>
   <table class="carl-list">
-    <thead><tr><th>Name</th><th>To hit</th><th>Damage</th><th>Range</th><th></th></tr></thead>
+    <thead><tr><th>Name</th><th>To hit</th><th>Damage</th><th>Range</th><th title="Used since the last Skill Advancement">Used</th><th></th></tr></thead>
     <tbody>
       {{#each attacks}}
       <tr data-item-id="{{id}}">
@@ -62,6 +62,7 @@
         <td>+{{hitBonus}}</td>
         <td>{{damage}}{{#unless (eq damageStat "none")}} + {{damageStat}}{{/unless}}{{#if rankDie}} + Rank die{{/if}} <span class="hint">{{damageType}}</span></td>
         <td>{{range}}</td>
+        <td class="mark"><a data-action="toggleUsed" class="mark-box {{#if used}}on{{/if}}" title="Marked for Skill Advancement">{{#if used}}✓{{/if}}</a></td>
         <td class="controls"><a data-action="itemEdit" title="Edit">✎</a> <a data-action="itemDelete" title="Delete">✕</a></td>
       </tr>
       {{/each}}
@@ -70,7 +71,7 @@
 
   <h2>Skills <a data-action="itemCreate" data-type="skill" class="add" title="Add skill">+</a></h2>
   <table class="carl-list">
-    <thead><tr><th>Skill</th><th>Stat</th><th>Rank</th><th>Total</th><th></th></tr></thead>
+    <thead><tr><th>Skill</th><th>Stat</th><th>Rank</th><th>Total</th><th title="Used since the last Skill Advancement">Used</th><th></th></tr></thead>
     <tbody>
       {{#each skills}}
       <tr data-item-id="{{id}}">
@@ -78,12 +79,31 @@
         <td>{{abbr}}</td>
         <td>{{rank}}</td>
         <td>{{#unless passive}}+{{total}}{{/unless}}</td>
+        <td class="mark">{{#unless passive}}<a data-action="toggleUsed" class="mark-box {{#if used}}on{{/if}}" title="Marked for Skill Advancement">{{#if used}}✓{{/if}}</a>{{/unless}}</td>
         <td class="controls"><a data-action="itemEdit" title="Edit">✎</a> <a data-action="itemDelete" title="Delete">✕</a></td>
       </tr>
       {{/each}}
     </tbody>
   </table>
 
+  <h2>Inventory <a data-action="itemCreate" data-type="gear" class="add" title="Add item">+</a></h2>
+  <div class="carl-gold"><label>Gold <input type="number" name="system.gold" value="{{system.gold}}"></label></div>
+  <table class="carl-list carl-inventory">
+    <thead><tr><th>Item</th><th>Qty</th><th>Type</th><th>Worn</th><th></th><th></th></tr></thead>
+    <tbody>
+      {{#each gear}}
+      <tr data-item-id="{{id}}">
+        <td><a data-action="itemEdit" class="rollable">{{name}}</a>{{#if dr}} <span class="hint">DR {{dr}}</span>{{/if}}</td>
+        <td>{{quantity}}</td>
+        <td class="hint">{{kindLabel}}</td>
+        <td class="mark">{{#if wearable}}<a data-action="toggleEquip" class="mark-box {{#if equipped}}on{{/if}}" title="Equipped">{{#if equipped}}✓{{/if}}</a>{{/if}}</td>
+        <td>{{#if usable}}<button type="button" class="carl-use" data-action="useGear">{{useLabel}}</button>{{/if}}</td>
+        <td class="controls"><a data-action="itemDelete" title="Delete">✕</a></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
   <h2>Notes</h2>
-  <textarea name="system.notes" rows="5" placeholder="Buffs, Debuffs, Hotlist, gear, Past Traumas...">{{system.notes}}</textarea>
+  <textarea name="system.notes" rows="5" placeholder="Buffs, Debuffs, Hotlist, Past Traumas, Loose Ends, Regrets...">{{system.notes}}</textarea>
 </section>

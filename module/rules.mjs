@@ -109,3 +109,10 @@ export function rankDie(rank) {
   if (r <= 9) return "1d8";
   return "1d10";
 }
+
+/** Health Bar colour band, as the HUD shows it (Atlas Table 1): green to 66%, yellow to 33%, red below. */
+export function hbBand(pct) {
+  if (pct > 66) return "good";
+  if (pct > 33) return "warn";
+  return "bad";
+}

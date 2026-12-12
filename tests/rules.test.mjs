@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { statMod, difficulty, degree, hbDamage, d20Formula, resolveMode, doubleDice, rankDie } from "../module/rules.mjs";
+import { statMod, difficulty, degree, hbDamage, d20Formula, resolveMode, doubleDice, rankDie, hbBand } from "../module/rules.mjs";
 
 test("stat mods follow the table", () => {
   const cases = [[1, 1], [2, 1], [3, 2], [5, 2], [6, 3], [9, 3], [10, 4], [19, 4], [20, 5], [49, 5], [50, 6], [100, 7], [150, 8], [200, 9], [300, 10], [0, 0]];
@@ -64,4 +64,13 @@ test("rank damage die follows Table 14", () => {
   assert.equal(rankDie(7), "1d6");
   assert.equal(rankDie(9), "1d8");
   assert.equal(rankDie(11), "1d10");
+});
+
+test("health bar colour bands", () => {
+  assert.equal(hbBand(100), "good");
+  assert.equal(hbBand(70), "good");
+  assert.equal(hbBand(66), "warn");
+  assert.equal(hbBand(40), "warn");
+  assert.equal(hbBand(33), "bad");
+  assert.equal(hbBand(0), "bad");
 });

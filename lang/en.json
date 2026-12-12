@@ -1,6 +1,6 @@
 {
   "TYPES": {
     "Actor": { "crawler": "Crawler", "mob": "Mob" },
-    "Item": { "skill": "Skill", "attack": "Attack" }
+    "Item": { "skill": "Skill", "attack": "Attack", "gear": "Gear" }
   }
 }
