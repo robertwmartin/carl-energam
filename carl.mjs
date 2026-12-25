@@ -105,6 +105,13 @@ Hooks.once("ready", () => {
 
 Hooks.on("renderChatMessageHTML", onRenderChatMessage);
 
+/** A Player typing in chat speaks as their assigned crawler, even with no token selected. */
+Hooks.on("preCreateChatMessage", message => {
+  const character = game.user.character;
+  if (game.user.isGM || !character || message.speaker.actor || message.speaker.token) return;
+  message.updateSource({ speaker: { actor: character.id, alias: character.name } });
+});
+
 /**
  * At the end of each combat round, every Dying crawler in the fight loses a round from their countdown.
  * Only the active GM acts, and only when the round moves forward (not on combat start or rewind).

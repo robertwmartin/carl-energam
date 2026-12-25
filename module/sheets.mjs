@@ -164,13 +164,14 @@ class CarlActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 }
 
 export class CrawlerSheet extends CarlActorSheet {
-  static DEFAULT_OPTIONS = { classes: ["crawler"] };
-  static PARTS = { body: { template: `${T}/crawler.hbs` } };
+  // A fixed height, so a long sheet scrolls. scrollable [""] keeps the scroll position when the sheet re-renders.
+  static DEFAULT_OPTIONS = { classes: ["crawler"], position: { height: 760 } };
+  static PARTS = { body: { template: `${T}/crawler.hbs`, scrollable: [""] } };
 }
 
 export class MobSheet extends CarlActorSheet {
   static DEFAULT_OPTIONS = { classes: ["mob"], position: { width: 560 } };
-  static PARTS = { body: { template: `${T}/mob.hbs` } };
+  static PARTS = { body: { template: `${T}/mob.hbs`, scrollable: [""] } };
 }
 
 /* ---------------- Items ---------------- */

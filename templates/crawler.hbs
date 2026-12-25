@@ -31,8 +31,9 @@
     <label>Mana <span class="pair"><input type="number" name="system.mana.value" value="{{system.mana.value}}"> / {{system.mana.max}}</span></label>
     <label>Evade <span class="derived">+{{system.evade}}</span></label>
     <label title="Base DR, plus DR from equipped gear">DR <span class="pair"><input type="number" name="system.dr" value="{{system.dr}}">{{#if system.gearDR}}<span class="derived">+{{system.gearDR}} = {{system.drTotal}}</span>{{/if}}</span></label>
+    <label>Move <input type="number" name="system.move" value="{{system.move}}"></label>
+    <label>Step <input type="number" name="system.step" value="{{system.step}}"></label>
     <label>AI Favor <input type="number" name="system.aiFavor" value="{{system.aiFavor}}"></label>
-    <label>Move / Step <span class="pair"><input type="number" name="system.move" value="{{system.move}}"> / <input type="number" name="system.step" value="{{system.step}}"></span></label>
     <label title="Minor Injury −2, Major Injury −5, Fatigued −1 each">Check penalty <input type="number" name="system.checkPenalty" value="{{system.checkPenalty}}"></label>
   </div>
 

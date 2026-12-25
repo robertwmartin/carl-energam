@@ -1,6 +1,11 @@
 /* Carl (Energam): uses Foundry's own theme variables so it works in light and dark mode. */
 
 .carl.sheet .carl-body { padding: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+/* Actor sheets scroll when they're taller than their window, and never outgrow the screen. */
+.carl.sheet.actor { max-height: calc(100vh - 2rem); }
+.carl.sheet.actor .window-content { min-height: 0; overflow: hidden; }
+.carl.sheet.actor .carl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.carl.sheet.actor .carl-body > * { flex-shrink: 0; }
 .carl.sheet h2 { font-size: 1.05rem; margin: 0.5rem 0 0.1rem; border-bottom: 1px solid var(--color-border, #888); display: flex; justify-content: space-between; }
 .carl.sheet h2 .add { cursor: pointer; padding: 0 0.4rem; }
 .carl.sheet input[type="number"] { width: 3.5rem; text-align: center; }
@@ -14,6 +19,7 @@
 .carl-header .ident { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
 .carl-header .name { font-size: 1.5rem; height: auto; }
 .carl-header .row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.carl-header .row label { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; }
 .carl-header .floor { margin-left: auto; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 4px; background: #e8b000; color: #111; }
 
 /* Health Bar: slots fill green, empty ones go dark red, like a video game HUD. */
@@ -33,6 +39,7 @@
 
 .carl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem 0.75rem; }
 .carl-grid label { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; }
+.carl.sheet.crawler .carl-body > .carl-grid { column-gap: 2rem; }
 .carl-grid .pair { display: flex; align-items: center; gap: 0.2rem; }
 .carl-grid .derived { font-weight: 700; }
 .carl-item .carl-grid { grid-template-columns: 1fr; }
